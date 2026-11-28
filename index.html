@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TikPulse Studio — AI Video Creator for TikTok</title>
+<style>
+  :root {
+    --bg: #060811;
+    --panel: #0d1322;
+    --panel-2: #152038;
+    --border: #243454;
+    --cyan: #22d3ee;
+    --pink: #f43f5e;
+    --violet: #8b5cf6;
+    --emerald: #10b981;
+    --gold: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), var(--pink), var(--violet));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; color: #060811;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: #070b14;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+  .pill.pink { color: var(--pink); }
+  .pill.gold { color: var(--gold); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .card h2, .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 900; }
+  .sub { margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: #070b14;
+    border: 1px solid #283a5d;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea { min-height: 74px; resize: vertical; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-main { background: linear-gradient(135deg, var(--pink), var(--violet)); }
+  .btn-cyan { background: linear-gradient(135deg, #0284c7, var(--cyan)); color: #050811; }
+  .btn-green { background: linear-gradient(135deg, #059669, var(--emerald)); }
+  .btn-gold { background: linear-gradient(135deg, #d97706, var(--gold)); color: #080b12; }
+  .btn-dark { background: var(--panel-2); border: 1px solid var(--border); }
+
+  .stage-box {
+    background: #060911;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phone-frame {
+    width: 240px;
+    height: 426px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid #2b3e66;
+    background: #090e1c;
+    position: relative;
+  }
+  canvas#tt-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  video#tt-video {
+    width: 100%;
+    max-height: 220px;
+    border-radius: 12px;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    background: #05080f;
+    display: none;
+  }
+  .meta-box {
+    width: 100%;
+    margin-top: 10px;
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    border: 1px solid var(--cyan);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    display: none;
+    z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">♪</div>
+      <div>
+        <h1>TikPulse Studio</h1>
+        <p>9:16 Vertical TikTok Video Creator, Hook Builder & Video Downloader</p>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill">9:16 TikTok</div>
+      <div class="pill pink" id="st-badge">Ready</div>
+      <div class="pill gold" id="tm-badge">00:00</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Left: TikTok Clip & Hook Builder -->
+    <div class="card">
+      <h2>🎬 Create TikTok Video</h2>
+      <p class="sub">Pick a vibe, hook style, and clip length, record directly to a video file, and generate a TikTok caption.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="tt-vibe">Visual Vibe</label>
+          <select id="tt-vibe">
+            <option value="cyber-pulse">Cyber Neon Pulse</option>
+            <option value="hype-flame">Hype Crimson & Gold</option>
+            <option value="mint-wave">Fresh Mint & Indigo</option>
+          </select>
+        </div>
+        <div>
+          <label for="tt-hook-type">Hook Style</label>
+          <select id="tt-hook-type">
+            <option value="curiosity">Curiosity Gap ("Nobody tells you...")</option>
+            <option value="list">Quick List ("3 things to stop doing...")</option>
+            <option value="story">Street Story ("So this happened...")</option>
+          </select>
+        </div>
+        <div>
+          <label for="tt-length">Clip Duration</label>
+          <select id="tt-length">
+            <option value="7" selected>7 Seconds (Fast TikTok)</option>
+            <option value="12">12 Seconds</option>
+            <option value="20">20 Seconds</option>
+          </select>
+        </div>
+        <div>
+          <label for="tt-voice">Voiceover Preview</label>
+          <select id="tt-voice">
+            <option value="on" selected>Read Hook Aloud</option>
+            <option value="off">Silent Visuals</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="tt-topic">Your TikTok Topic / Main Line</label>
+        <textarea id="tt-topic" placeholder="e.g. How to keep viewers watching past the first 2 seconds on TikTok..."></textarea>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label for="tt-handle">@YourHandle (Watermark / Tag)</label>
+          <input type="text" id="tt-handle" value="@devwiz">
+        </div>
+        <div>
+          <label for="tt-api">Optional Backend API URL</label>
+          <input type="text" id="tt-api" placeholder="http://localhost:3000/api/videos/generate">
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-main" id="btn-gen-tt">⚡ Generate & Record TikTok</button>
+        <button class="btn btn-dark" id="btn-stop-tt" disabled>⏹ Stop</button>
+        <button class="btn btn-cyan" id="btn-make-cap">✨ Build TikTok Caption</button>
+        <button class="btn btn-gold" id="btn-send-api">🚀 Send to Backend</button>
+      </div>
+    </div>
+
+    <!-- Right: 9:16 Preview + Download -->
+    <div class="card">
+      <h3>📱 9:16 TikTok Stage & Download</h3>
+      <p class="sub">Preview your vertical frame with safe zones for TikTok buttons and download the recorded video.</p>
+
+      <div class="stage-box">
+        <div class="phone-frame">
+          <canvas id="tt-canvas" width="270" height="480"></canvas>
+        </div>
+
+        <video id="tt-video" controls playsinline></video>
+
+        <div class="btn-row" style="width:100%;">
+          <button class="btn btn-green" id="btn-dl-tt" disabled>⬇️ Download TikTok Video</button>
+          <button class="btn btn-dark" id="btn-cp-cap">📋 Copy Caption</button>
+        </div>
+
+        <div class="meta-box" id="tt-caption-out">Click "Build TikTok Caption" or generate a clip to prepare your post text and hashtags.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Ready!</div>
+
+<script>
+(function() {
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 2300);
+  }
+
+  const VIBES = {
+    'cyber-pulse': { top: '#070b18', bot: '#2e1065', c1: '#22d3ee', c2: '#f43f5e' },
+    'hype-flame': { top: '#1a070b', bot: '#7c2d12', c1: '#fbbf24', c2: '#fb7185' },
+    'mint-wave': { top: '#041416', bot: '#1e1b4b', c1: '#34d399', c2: '#a78bfa' }
+  };
+
+  const canvas = document.getElementById('tt-canvas');
+  const ctx = canvas.getContext('2d');
+  const videoEl = document.getElementById('tt-video');
+
+  let phase = 0;
+  let recorder = null;
+  let chunks = [];
+  let blobUrl = null;
+  let fileExt = 'webm';
+  let timerId = null;
+  let secCount = 0;
+  let builtCaption = '';
+
+  function getHookText() {
+    const topic = document.getElementById('tt-topic').value.trim() || 'Watch till the end for the best part';
+    const type = document.getElementById('tt-hook-type').value;
+    if (type === 'list') return `3 things about ${topic}`;
+    if (type === 'story') return `POV: ${topic}`;
+    return `Nobody tells you this about ${topic}`;
+  }
+
+  function buildCaptionText() {
+    const topic = document.getElementById('tt-topic').value.trim() || 'Viral TikTok content';
+    const hook = getHookText();
+    const handle = document.getElementById('tt-handle').value.trim() || '@creator';
+    builtCaption = `${hook} — ${topic}\n\nPosted by ${handle}\n#tiktok #fyp #viral #contentcreator #shorts`;
+    document.getElementById('tt-caption-out').textContent = builtCaption;
+    return builtCaption;
+  }
+
+  function speakHook(text) {
+    if (document.getElementById('tt-voice').value !== 'on') return;
+    try {
+      if ('speechSynthesis' in window && text) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.08;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+
+  function wrapCanvasText(text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let curY = y;
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words[i] + ' ';
+      if (ctx.measureText(test).width > maxWidth && i > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[i] + ' ';
+        curY += lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), x, curY);
+  }
+
+  document.getElementById('btn-make-cap').addEventListener('click', () => {
+    buildCaptionText();
+    toast('✨ TikTok caption & hashtags ready!');
+  });
+
+  document.getElementById('btn-cp-cap').addEventListener('click', () => {
+    const txt = builtCaption || buildCaptionText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast('📋 Copied TikTok caption!')).catch(() => toast('Caption ready'));
+    } else {
+      toast('Caption ready');
+    }
+  });
+
+  function stopRecording() {
+    if (recorder && recorder.state === 'recording') {
+      recorder.stop();
+    }
+  }
+
+  document.getElementById('btn-stop-tt').addEventListener('click', stopRecording);
+
+  document.getElementById('btn-gen-tt').addEventListener('click', () => {
+    if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+      toast('MediaRecorder is not supported in this browser.');
+      return;
+    }
+    try {
+      const stream = canvas.captureStream(24);
+      const mime = ['video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      chunks = [];
+      secCount = 0;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        clearInterval(timerId);
+        document.getElementById('btn-gen-tt').disabled = false;
+        document.getElementById('btn-stop-tt').disabled = true;
+        document.getElementById('st-badge').textContent = 'Ready';
+        if (!chunks.length) {
+          toast('No frames recorded.');
+          return;
+        }
+        const type = recorder.mimeType || 'video/webm';
+        fileExt = type.includes('mp4') ? 'mp4' : 'webm';
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        blobUrl = URL.createObjectURL(new Blob(chunks, { type }));
+        videoEl.src = blobUrl;
+        videoEl.style.display = 'block';
+        document.getElementById('btn-dl-tt').disabled = false;
+        toast(`✅ TikTok clip ready (.${fileExt})!`);
+      };
+
+      recorder.start(350);
+      document.getElementById('btn-gen-tt').disabled = true;
+      document.getElementById('btn-stop-tt').disabled = false;
+      document.getElementById('st-badge').textContent = '● REC';
+      document.getElementById('tm-badge').textContent = '00:00';
+
+      const cap = buildCaptionText();
+      speakHook(getHookText());
+
+      const targetSec = Number(document.getElementById('tt-length').value) || 7;
+      timerId = setInterval(() => {
+        secCount++;
+        const mm = String(Math.floor(secCount / 60)).padStart(2, '0');
+        const ss = String(secCount % 60).padStart(2, '0');
+        document.getElementById('tm-badge').textContent = `${mm}:${ss}`;
+        if (secCount >= targetSec) {
+          stopRecording();
+        }
+      }, 1000);
+
+      toast(`⚡ Recording ${targetSec}s TikTok clip...`);
+    } catch (err) {
+      toast('Unable to start recording.');
+    }
+  });
+
+  document.getElementById('btn-dl-tt').addEventListener('click', () => {
+    if (!blobUrl) return;
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = `tiktok-clip.${fileExt}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`⬇️ Downloading tiktok-clip.${fileExt}`);
+  });
+
+  document.getElementById('btn-send-api').addEventListener('click', async () => {
+    const endpoint = document.getElementById('tt-api').value.trim();
+    if (!endpoint) {
+      toast('Enter a backend API URL first (or use local recording).');
+      return;
+    }
+    const payload = {
+      prompt: document.getElementById('tt-topic').value.trim() || getHookText(),
+      platform: 'TikTok (9:16)',
+      durationSec: Number(document.getElementById('tt-length').value) || 7
+    };
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById('tt-caption-out').textContent = `Backend Job Queued: ${data.jobId || 'OK'} (${data.status || res.status})`;
+      toast('🚀 Sent to backend API!');
+    } catch (e) {
+      toast('Could not connect to backend API.');
+    }
+  });
+
+  // 9:16 Vertical Canvas Animation Loop
+  setInterval(() => {
+    phase += 0.045;
+    const vibeKey = document.getElementById('tt-vibe').value;
+    const v = VIBES[vibeKey] || VIBES['cyber-pulse'];
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, v.top);
+    grad.addColorStop(1, v.bot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Pulsing neon rings
+    for (let i = 0; i < 4; i++) {
+      const rad = 26 + ((phase * 34 + i * 32) % 130);
+      ctx.strokeStyle = i % 2 === 0 ? v.c1 : v.c2;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(w * 0.5 + Math.sin(phase + i) * 24, h * 0.42 + Math.cos(phase * 0.7 + i) * 18, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Hook text in center-safe area
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 17px system-ui';
+    ctx.textAlign = 'center';
+    wrapCanvasText(getHookText(), w * 0.5, h * 0.36, w - 54, 22);
+
+    // Body line
+    const bodyTxt = document.getElementById('tt-topic').value.trim() || 'Tap, watch, & share';
+    ctx.fillStyle = v.c1;
+    ctx.font = '700 13px system-ui';
+    wrapCanvasText(bodyTxt, w * 0.5, h * 0.58, w - 58, 17);
+
+    // Bottom-left handle above TikTok UI area
+    const handle = document.getElementById('tt-handle').value.trim() || '@creator';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 12px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText(handle, 16, h - 22);
+  }, 40);
+
+  buildCaptionText();
+})();
+</script>
+</body>
+</html>
